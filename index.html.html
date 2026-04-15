@@ -1,0 +1,377 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--radius:12px}
+.app{padding:16px;max-width:960px;margin:0 auto}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.co-tabs{display:flex;gap:8px;flex:1}
+.co-tab{padding:8px 18px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;font-size:14px;font-weight:500;transition:all .2s}
+.co-tab.active[data-co="0"]{background:#1a56db;border-color:#1a56db;color:#fff}
+.co-tab.active[data-co="1"]{background:#0e9f6e;border-color:#0e9f6e;color:#fff}
+.page-tabs{display:flex;gap:4px;background:var(--color-background-secondary);padding:4px;border-radius:var(--border-radius-md);margin-bottom:18px}
+.page-tab{flex:1;padding:8px;text-align:center;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;color:var(--color-text-secondary);border:none;background:transparent;transition:all .15s}
+.page-tab.active{background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-val.danger{color:#e02424}
+.stat-val.warn{color:#d97706}
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:16px}
+.panel-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:14px;text-transform:uppercase;letter-spacing:.05em}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:13px;color:var(--color-text-secondary)}
+.form-group input,.form-group select{width:100%}
+.form-full{grid-column:1/-1}
+.btn-add{width:100%;margin-top:12px;padding:10px;font-size:15px;font-weight:500;cursor:pointer;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary)}
+.btn-add[data-co="0"]:hover{background:#1a56db;border-color:#1a56db;color:#fff}
+.btn-add[data-co="1"]:hover{background:#0e9f6e;border-color:#0e9f6e;color:#fff}
+.search-bar{display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:120px}
+.search-bar select{width:140px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-align:left;padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+td{padding:9px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.badge-unpaid{background:#fef3c7;color:#92400e}
+.badge-paid{background:#d1fae5;color:#065f46}
+.badge-overdue{background:#fee2e2;color:#991b1b}
+.badge-partial{background:#dbeafe;color:#1e40af}
+.btn-sm{padding:4px 10px;font-size:12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:transparent;color:var(--color-text-primary)}
+.btn-sm:hover{background:var(--color-background-secondary)}
+.btn-pay{color:#0e9f6e;border-color:#0e9f6e}
+.btn-del{color:#e02424;border-color:#e02424}
+.btn-expand{color:#1a56db;border-color:#1a56db}
+.empty{text-align:center;padding:32px;color:var(--color-text-secondary);font-size:14px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:24px;width:340px;max-width:90vw}
+.modal h3{font-size:16px;font-weight:500;margin-bottom:16px}
+.modal .form-group{margin-bottom:12px}
+.modal-btns{display:flex;gap:8px;margin-top:16px}
+.modal-btns button{flex:1;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);cursor:pointer;font-size:14px;background:transparent;color:var(--color-text-primary)}
+.btn-confirm{background:#0e9f6e;border-color:#0e9f6e;color:#fff}
+.page{display:none}
+.page.active{display:block}
+.month-row{cursor:pointer}
+.month-row:hover td{background:var(--color-background-secondary)}
+.sub-rows td{background:var(--color-background-secondary);font-size:12px}
+.sub-rows td:first-child{padding-left:24px}
+.progress-bar{height:6px;border-radius:3px;background:var(--color-border-tertiary);overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;border-radius:3px;background:#0e9f6e;transition:width .3s}
+.month-summary{display:flex;flex-direction:column}
+.month-amt{font-weight:500}
+.month-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+</style>
+
+<div class="app">
+<div class="header">
+  <div class="co-tabs">
+    <button class="co-tab active" data-co="0" onclick="switchCo(0)">佳利立實業社</button>
+    <button class="co-tab" data-co="1" onclick="switchCo(1)">翔揚土木包工業</button>
+  </div>
+</div>
+
+<div class="page-tabs">
+  <button class="page-tab active" onclick="switchPage('records')">進貨記錄</button>
+  <button class="page-tab" onclick="switchPage('monthly')">應付月份總帳</button>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<!-- 進貨記錄頁 -->
+<div class="page active" id="page-records">
+  <div class="panel">
+    <div class="panel-title">新增進貨記錄</div>
+    <div class="form-grid">
+      <div class="form-group"><label>廠商名稱</label><input type="text" id="f-vendor" placeholder="輸入廠商名稱"/></div>
+      <div class="form-group"><label>進貨月份</label><input type="month" id="f-month"/></div>
+      <div class="form-group"><label>總金額（元）</label><input type="number" id="f-amount" placeholder="0"/></div>
+      <div class="form-group"><label>應付日期</label><input type="date" id="f-due"/></div>
+      <div class="form-group form-full"><label>備註</label><input type="text" id="f-note" placeholder="可填寫材料說明等"/></div>
+    </div>
+    <button class="btn-add" id="btn-add-main" data-co="0" onclick="addRecord()">＋ 新增進貨帳</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">進貨帳務查詢</div>
+    <div class="search-bar">
+      <input type="text" id="s-vendor" placeholder="搜尋廠商名稱…" oninput="renderTable()"/>
+      <select id="s-status" onchange="renderTable()">
+        <option value="">全部狀態</option>
+        <option value="unpaid">未付款</option>
+        <option value="paid">已付款</option>
+        <option value="overdue">逾期</option>
+      </select>
+      <select id="s-month" onchange="renderTable()">
+        <option value="">全部月份</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:17%"><col style="width:10%"><col style="width:13%">
+          <col style="width:11%"><col style="width:11%"><col style="width:10%">
+          <col style="width:14%"><col style="width:14%">
+        </colgroup>
+        <thead><tr>
+          <th>廠商名稱</th><th>進貨月份</th><th>總金額</th>
+          <th>應付日期</th><th>付款日期</th><th>狀態</th>
+          <th>備註</th><th>操作</th>
+        </tr></thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 應付月份總帳頁 -->
+<div class="page" id="page-monthly">
+  <div class="panel">
+    <div class="panel-title">應付月份總帳</div>
+    <div class="search-bar">
+      <select id="m-year-filter" onchange="renderMonthly()">
+        <option value="">全部年度</option>
+      </select>
+      <select id="m-status-filter" onchange="renderMonthly()">
+        <option value="">全部狀態</option>
+        <option value="unpaid">未結清</option>
+        <option value="paid">已結清</option>
+        <option value="partial">部分付款</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table id="monthly-table">
+        <colgroup>
+          <col style="width:12%"><col style="width:14%"><col style="width:14%">
+          <col style="width:14%"><col style="width:12%"><col style="width:12%"><col style="width:22%">
+        </colgroup>
+        <thead><tr>
+          <th>應付月份</th><th>應付總金額</th><th>已付金額</th>
+          <th>未付金額</th><th>筆數</th><th>狀態</th><th>付款進度</th>
+        </tr></thead>
+        <tbody id="monthly-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="month-detail-panel" style="display:none">
+    <div class="panel-title" id="month-detail-title">明細</div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:20%"><col style="width:14%"><col style="width:12%">
+          <col style="width:12%"><col style="width:11%"><col style="width:15%"><col style="width:16%">
+        </colgroup>
+        <thead><tr>
+          <th>廠商名稱</th><th>總金額</th><th>應付日期</th>
+          <th>付款日期</th><th>狀態</th><th>備註</th><th>操作</th>
+        </tr></thead>
+        <tbody id="detail-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="modal-pay" style="display:none" class="modal-bg">
+  <div class="modal">
+    <h3>登錄付款日期</h3>
+    <div class="form-group"><label>廠商：<span id="m-vendor" style="color:var(--color-text-primary);font-weight:500"></span></label></div>
+    <div class="form-group"><label>金額：<span id="m-amount"></span></label></div>
+    <div class="form-group"><label>付款日期</label><input type="date" id="m-paydate"/></div>
+    <div class="modal-btns">
+      <button onclick="closeModal()">取消</button>
+      <button class="btn-confirm" onclick="confirmPay()">確認銷帳</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COMPANIES=[{name:'佳利立實業社',key:'jalli'},{name:'翔揚土木包工業',key:'xianyang'}];
+let curCo=0,curPage='records',modalIdx=-1,detailMonth=null;
+let store={0:[],1:[]};
+
+function getData(co){try{return JSON.parse(localStorage.getItem('proc_'+COMPANIES[co].key)||'[]')}catch{return[]}}
+function saveData(co,d){try{localStorage.setItem('proc_'+COMPANIES[co].key,JSON.stringify(d))}catch{}}
+function loadAll(){store[0]=getData(0);store[1]=getData(1)}
+function saveAll(){saveData(0,store[0]);saveData(1,store[1])}
+
+function today(){return new Date().toISOString().slice(0,10)}
+
+function getStatus(rec){
+  if(rec.paidDate)return'paid';
+  if(rec.dueDate&&rec.dueDate<today())return'overdue';
+  return'unpaid';
+}
+
+function switchCo(i){
+  curCo=i;
+  document.querySelectorAll('.co-tab').forEach(t=>t.classList.toggle('active',+t.dataset.co===i));
+  document.getElementById('btn-add-main').dataset.co=i;
+  detailMonth=null;
+  document.getElementById('month-detail-panel').style.display='none';
+  updateMonthFilter();updateYearFilter();renderStats();renderTable();
+  if(curPage==='monthly')renderMonthly();
+}
+
+function switchPage(p){
+  curPage=p;
+  document.querySelectorAll('.page-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&p==='records')||(i===1&&p==='monthly')));
+  document.getElementById('page-records').classList.toggle('active',p==='records');
+  document.getElementById('page-monthly').classList.toggle('active',p==='monthly');
+  if(p==='monthly'){updateYearFilter();renderMonthly()}
+}
+
+function addRecord(){
+  const vendor=document.getElementById('f-vendor').value.trim();
+  const month=document.getElementById('f-month').value;
+  const amount=parseFloat(document.getElementById('f-amount').value);
+  const due=document.getElementById('f-due').value;
+  const note=document.getElementById('f-note').value.trim();
+  if(!vendor||!month||!amount){alert('請填寫廠商名稱、進貨月份及總金額');return}
+  store[curCo].push({id:Date.now(),vendor,month,amount,dueDate:due,paidDate:'',note});
+  saveAll();
+  document.getElementById('f-vendor').value='';
+  document.getElementById('f-amount').value='';
+  document.getElementById('f-due').value='';
+  document.getElementById('f-note').value='';
+  updateMonthFilter();updateYearFilter();renderStats();renderTable();
+  if(curPage==='monthly')renderMonthly();
+}
+
+function openPayModal(idx){
+  modalIdx=idx;
+  const rec=store[curCo][idx];
+  document.getElementById('m-vendor').textContent=rec.vendor;
+  document.getElementById('m-amount').textContent='NT$ '+rec.amount.toLocaleString();
+  document.getElementById('m-paydate').value=today();
+  document.getElementById('modal-pay').style.display='flex';
+}
+function closeModal(){document.getElementById('modal-pay').style.display='none';modalIdx=-1}
+function confirmPay(){
+  const d=document.getElementById('m-paydate').value;
+  if(!d){alert('請選擇付款日期');return}
+  store[curCo][modalIdx].paidDate=d;
+  saveAll();closeModal();renderStats();renderTable();
+  if(curPage==='monthly')renderMonthly();
+  if(detailMonth)showDetail(detailMonth);
+}
+
+function deleteRecord(idx){
+  if(!confirm('確定刪除此筆記錄？'))return;
+  store[curCo].splice(idx,1);
+  saveAll();updateMonthFilter();updateYearFilter();renderStats();renderTable();
+  if(curPage==='monthly')renderMonthly();
+  if(detailMonth)showDetail(detailMonth);
+}
+
+function renderStats(){
+  const data=store[curCo];
+  const total=data.reduce((s,r)=>s+r.amount,0);
+  const unpaid=data.filter(r=>!r.paidDate).reduce((s,r)=>s+r.amount,0);
+  const overdue=data.filter(r=>getStatus(r)==='overdue').length;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-label">進貨總額</div><div class="stat-val">NT$ ${total.toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-label">未付款金額</div><div class="stat-val warn">NT$ ${unpaid.toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-label">逾期未付筆數</div><div class="stat-val${overdue>0?' danger':''}">${overdue} 筆</div></div>
+  `;
+}
+
+function updateMonthFilter(){
+  const months=[...new Set(store[curCo].map(r=>r.month))].sort().reverse();
+  const sel=document.getElementById('s-month');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">全部月份</option>'+months.map(m=>`<option value="${m}"${m===cur?' selected':''}>${m}</option>`).join('');
+}
+
+function updateYearFilter(){
+  const years=[...new Set(store[curCo].map(r=>r.month.slice(0,4)))].sort().reverse();
+  const sel=document.getElementById('m-year-filter');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">全部年度</option>'+years.map(y=>`<option value="${y}"${y===cur?' selected':''}>${y} 年</option>`).join('');
+}
+
+function renderTable(){
+  const q=document.getElementById('s-vendor').value.trim().toLowerCase();
+  const qs=document.getElementById('s-status').value;
+  const qm=document.getElementById('s-month').value;
+  let data=store[curCo].map((r,i)=>({...r,_idx:i}));
+  if(q)data=data.filter(r=>r.vendor.toLowerCase().includes(q));
+  if(qs)data=data.filter(r=>getStatus(r)===qs);
+  if(qm)data=data.filter(r=>r.month===qm);
+  const tbody=document.getElementById('tbl-body');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="8" class="empty">尚無符合條件的進貨記錄</td></tr>`;return}
+  tbody.innerHTML=data.map(r=>{
+    const st=getStatus(r);
+    const badge=st==='paid'?'<span class="badge badge-paid">已付款</span>':st==='overdue'?'<span class="badge badge-overdue">逾期</span>':'<span class="badge badge-unpaid">未付款</span>';
+    const payBtn=st!=='paid'?`<button class="btn-sm btn-pay" onclick="openPayModal(${r._idx})">銷帳</button> `:'';
+    return`<tr><td style="font-weight:500">${r.vendor}</td><td>${r.month}</td><td>NT$ ${r.amount.toLocaleString()}</td><td>${r.dueDate||'—'}</td><td>${r.paidDate||'—'}</td><td>${badge}</td><td style="color:var(--color-text-secondary);font-size:12px">${r.note||'—'}</td><td>${payBtn}<button class="btn-sm btn-del" onclick="deleteRecord(${r._idx})">刪除</button></td></tr>`;
+  }).join('');
+}
+
+function renderMonthly(){
+  const yr=document.getElementById('m-year-filter').value;
+  const sf=document.getElementById('m-status-filter').value;
+  const data=store[curCo];
+  const monthMap={};
+  data.forEach((r,i)=>{
+    const m=r.month;
+    if(!monthMap[m])monthMap[m]={month:m,total:0,paid:0,count:0,items:[]};
+    monthMap[m].total+=r.amount;
+    if(r.paidDate)monthMap[m].paid+=r.amount;
+    monthMap[m].count++;
+    monthMap[m].items.push({...r,_idx:i});
+  });
+  let months=Object.values(monthMap).sort((a,b)=>b.month.localeCompare(a.month));
+  if(yr)months=months.filter(m=>m.month.startsWith(yr));
+  months.forEach(m=>{
+    m.unpaid=m.total-m.paid;
+    m.pct=m.total>0?Math.round(m.paid/m.total*100):0;
+    if(m.paid===0)m.mstatus='unpaid';
+    else if(m.paid>=m.total)m.mstatus='paid';
+    else m.mstatus='partial';
+  });
+  if(sf)months=months.filter(m=>m.mstatus===sf);
+  const tbody=document.getElementById('monthly-body');
+  if(!months.length){tbody.innerHTML=`<tr><td colspan="7" class="empty">尚無應付月份記錄</td></tr>`;return}
+  tbody.innerHTML=months.map(m=>{
+    const badge=m.mstatus==='paid'?'<span class="badge badge-paid">已結清</span>':m.mstatus==='partial'?'<span class="badge badge-partial">部分付款</span>':'<span class="badge badge-unpaid">未結清</span>';
+    const active=detailMonth===m.month?'background:var(--color-background-secondary)':'';
+    return`<tr class="month-row" onclick="showDetail('${m.month}')" style="${active}">
+      <td style="font-weight:500">${m.month}</td>
+      <td>NT$ ${m.total.toLocaleString()}</td>
+      <td style="color:#0e9f6e">NT$ ${m.paid.toLocaleString()}</td>
+      <td style="color:${m.unpaid>0?'#d97706':'var(--color-text-secondary)'}">NT$ ${m.unpaid.toLocaleString()}</td>
+      <td>${m.count} 筆</td>
+      <td>${badge}</td>
+      <td><div class="month-sub">${m.pct}%</div><div class="progress-bar"><div class="progress-fill" style="width:${m.pct}%"></div></div></td>
+    </tr>`;
+  }).join('');
+}
+
+function showDetail(month){
+  detailMonth=month;
+  renderMonthly();
+  const items=store[curCo].map((r,i)=>({...r,_idx:i})).filter(r=>r.month===month);
+  const panel=document.getElementById('month-detail-panel');
+  document.getElementById('month-detail-title').textContent=month+' 進貨明細';
+  panel.style.display='block';
+  const tbody=document.getElementById('detail-body');
+  if(!items.length){tbody.innerHTML=`<tr><td colspan="7" class="empty">無記錄</td></tr>`;return}
+  tbody.innerHTML=items.map(r=>{
+    const st=getStatus(r);
+    const badge=st==='paid'?'<span class="badge badge-paid">已付款</span>':st==='overdue'?'<span class="badge badge-overdue">逾期</span>':'<span class="badge badge-unpaid">未付款</span>';
+    const payBtn=st!=='paid'?`<button class="btn-sm btn-pay" onclick="openPayModal(${r._idx})">銷帳</button> `:'';
+    return`<tr><td style="font-weight:500">${r.vendor}</td><td>NT$ ${r.amount.toLocaleString()}</td><td>${r.dueDate||'—'}</td><td>${r.paidDate||'—'}</td><td>${badge}</td><td style="color:var(--color-text-secondary);font-size:12px">${r.note||'—'}</td><td>${payBtn}<button class="btn-sm btn-del" onclick="deleteRecord(${r._idx})">刪除</button></td></tr>`;
+  }).join('');
+}
+
+loadAll();
+const mo=document.getElementById('f-month');
+if(!mo.value){const d=new Date();mo.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+switchCo(0);
+</script>
